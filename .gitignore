@@ -1,6 +1,11 @@
+# General
 node_modules
 tools/ConfigEditor/assets/
 .claude
 
+# Package
 package.json
 package-lock.json
+
+# User specific configs
+evejs.config.json
