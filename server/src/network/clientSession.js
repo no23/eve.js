@@ -207,10 +207,10 @@ class ClientSession {
     // Marshal the value
     const marshaled = marshalEncode(value);
 
-    //log.debug(`[Session] Sending packet (${marshaled.length} bytes)`);
-    //log.debug(
-    //  `[Session] Outgoing hex: ${marshaled.toString("hex").substring(0, 160)}...`,
-    //);
+    log.debug(`[Session] Sending packet (${marshaled.length} bytes)`);
+    log.debug(
+     `[Session] Outgoing hex: ${marshaled.toString("hex").substring(0, 160)}...`,
+    );
 
     this._writePayload(marshaled);
   }
