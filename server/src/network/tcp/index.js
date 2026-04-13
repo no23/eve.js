@@ -197,18 +197,18 @@ module.exports = function (serviceManager) {
                 );
               }
 
-              logDebug(
-                `[TCP] decoded packet: ${JSON.stringify(decoded, (k, v) => {
-                  if (typeof v === "bigint") return v.toString();
-                  if (v && v.type === "Buffer" && v.data) {
-                    // Decode buffer data to readable string
-                    try {
-                      return `<Buffer:${Buffer.from(v.data).toString("utf8")}>`;
-                    } catch (e) {}
-                  }
-                  return v;
-                }).substring(0, 500)}`,
-              );
+              //logDebug(
+              //  `[TCP] decoded packet: ${JSON.stringify(decoded, (k, v) => {
+              //    if (typeof v === "bigint") return v.toString();
+              //    if (v && v.type === "Buffer" && v.data) {
+              //      // Decode buffer data to readable string
+              //      try {
+              //        return `<Buffer:${Buffer.from(v.data).toString("utf8")}>`;
+              //      } catch (e) {}
+              //    }
+              //    return v;
+              //  }).substring(0, 500)}`,
+              //);
 
               // Dispatch asynchronously so services can await external RPC calls
               Promise.resolve(dispatcher.dispatch(decoded, clientSession)).catch((err) => {

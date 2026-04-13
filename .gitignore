@@ -1,3 +1,6 @@
 node_modules
 tools/ConfigEditor/assets/
 .claude
+
+package.json
+package-lock.json
