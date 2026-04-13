@@ -209,7 +209,7 @@ class ClientSession {
 
     log.debug(`[Session] Sending packet (${marshaled.length} bytes)`);
     log.debug(
-      `[Session] Outgoing hex: ${marshaled.toString("hex").substring(0, 160)}...`,
+     `[Session] Outgoing hex: ${marshaled.toString("hex").substring(0, 160)}...`,
     );
 
     this._writePayload(marshaled);

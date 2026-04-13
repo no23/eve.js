@@ -139,6 +139,102 @@ class MachoNetService extends BaseService {
     return this.getServiceInfoDict();
   }
 
+  Handle_GetServiceInfoExtended(args, session) {
+    log.debug("[MachoNet] GetServiceInfoExtended");
+
+    if (!this.serviceManager) {
+      log.warn("[MachoNet] ServiceManager not available");
+      return {};
+    }
+
+    const services = [];
+    
+    // Iterate over all registered services
+    for (const [name, service] of this.serviceManager._services) {
+      const methods = [];
+      
+      // Traverse prototype chain to find Handle_ methods
+      let proto = Object.getPrototypeOf(service);
+      while (proto && proto.constructor.name !== "Object") {
+        for (const prop of Object.getOwnPropertyNames(proto)) {
+          if (prop.startsWith("Handle_") && typeof service[prop] === "function") {
+            try {
+              // wrapper to get function source for argument checking
+              const funcStr = service[prop].toString();
+              // extract arguments from parenthesis
+              const match = funcStr.match(/^(?:async\s+)?(?:function\s*)?.*?\(([^)]*)\)/) || funcStr.match(/^(?:async\s+)?\s*([^=\s]+)\s*=>/);
+              
+              let args = [];
+              if (match) {
+                 if (match[1]) {
+                    args = match[1].split(',').map(arg => arg.trim()).filter(arg => arg);
+                 } else if (match[0].includes('(')) {
+                     // matched empty parens ()
+                 } else {
+                     // arrow function single arg
+                     args = [match[1].trim()];
+                 }
+              }
+
+              // Explanation for lack of types/deep structure
+              // We return the JS function arguments. 
+              // Usually these are (args, session) or (args).
+              // The actual expected structure of 'args' (the tuple) is handled inside the function body 
+              // and cannot be inspected via reflection.
+              
+              let returnInfo = "";
+              
+              // Simple heuristic to guess return type from source code
+              const typeMatch = funcStr.match(/return\s*\{\s*type\s*:\s*["'](\w+)["']/);
+              if (typeMatch) {
+                const rawType = typeMatch[1];
+                const map = {
+                  long: "PyLong",
+                  int: "PyInt",
+                  string: "PyString",
+                  bool: "PyBool",
+                  float: "PyFloat",
+                  dict: "PyDict",
+                  list: "PyList" // rare, usually arrays are used
+                };
+                returnInfo = map[rawType] || `Py${rawType.charAt(0).toUpperCase() + rawType.slice(1)}`;
+              } else if (/return\s*\[/.test(funcStr)) {
+                returnInfo = "PyTuple";
+              } else if (/return\s*["']/.test(funcStr)) {
+                returnInfo = "PyString";
+              } else if (/return\s*(?:true|false)/.test(funcStr)) {
+                returnInfo = "PyBool";
+              } else if (/return\s*null/.test(funcStr)) {
+                returnInfo = "PyNone";
+              }
+
+              methods.push([prop, {
+                type: "dict",
+                entries: [
+                  ["arguments", { type: "list", items: args }],
+                  ["returns", returnInfo]
+                ]
+              }]);
+            } catch (err) {
+              methods.push([prop, { type: "dict", entries: { error: "Could not reflect on method" } }]);
+            }
+          }
+        }
+        proto = Object.getPrototypeOf(proto);
+      }
+      
+      services.push([ name, {
+        type: "dict",
+        entries: methods
+      }]);
+    }
+
+    return {
+      type: "dict",
+      entries:services
+    };
+  }
+
   /**
    * GetTime — returns the current server time as a Win32 FILETIME
    */
